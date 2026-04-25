@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unirse - Tinta & Nubes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body style="margin: 0; padding: 0; background-color: #ebf4ff; font-family: 'Lato', sans-serif;">
+
+    <div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; width: 100vw;">
+        
+        <div class="register-card" style="width: 100%; max-width: 400px; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); text-align: center;">
+            
+            <h2 style="font-family: 'Playfair Display', serif; color: #1a3350; margin-bottom: 10px; margin-top: 0;">Crea tu cuenta</h2>
+            <p style="color: #6b7280; margin-bottom: 30px; font-size: 14px;">Únete a la gestión de Tinta & Nubes.</p>
+
+            <form action="/registrarse" method="POST" style="text-align: left;">
+                
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #1a3350;">Nombre de Usuario</label>
+                    <input type="text" name="nombre_usuario" placeholder="Ej: Aljer_Pineda" required 
+                           style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; box-sizing: border-box;">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #1a3350;">Correo Electrónico</label>
+                    <input type="email" name="email" placeholder="tu@correo.com" required 
+                           style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; box-sizing: border-box;">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #1a3350;">Contraseña</label>
+                    <input type="password" name="password" placeholder="Mínimo 6 caracteres" required 
+                           style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; box-sizing: border-box;">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #1a3350;">Confirmar Contraseña</label>
+                    <input type="password" name="confirm_password" placeholder="Repite tu contraseña" required 
+                           style="width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; box-sizing: border-box;">
+                </div>
+
+                <button type="submit" class="btn-submit" 
+                        style="width: 100%; padding: 14px; background: #1a3350; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                    Crear Cuenta
+                </button>
+            </form>
+
+            <div style="margin-top: 25px; font-size: 14px; color: #64748b; border-top: 1px solid #f1f5f9; padding-top: 20px;">
+                <p>¿Ya tienes una cuenta? <a href="{{ url_for('login') }}" style="color: #1a3350; font-weight: bold; text-decoration: none;">Inicia sesión aquí</a></p>
+                <a href="{{ url_for('index') }}" style="display: block; margin-top: 10px; color: #94a3b8; text-decoration: none;">Volver al inicio</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

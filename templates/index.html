@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tinta & Nubes - Inicio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos para el Header */
+        .navbar {
+            background-color: #ffffff;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .flex-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo-container h1 {
+            font-family: 'Playfair Display', serif;
+            margin: 0;
+            color: #1a3350;
+            font-size: 2.2rem;
+            letter-spacing: -1px;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-outline {
+            padding: 10px 20px;
+            border: 2px solid #1a3350;
+            color: #1a3350;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-primary {
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        /* --- NUEVA SECCIÓN HERO CON IMAGEN DEL BARCO --- */
+        .hero-banner-nubes {
+            /* Usamos la imagen que guardaste como fondo */
+            background-image: url("{{ url_for('static', filename='img/hero-bg.jpeg') }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Capa blanca suave sobre la imagen para legibilidad */
+        .hero-banner-nubes::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: 1;
+        }
+
+        .text-wrapper {
+            position: relative;
+            z-index: 2;
+            background-color: rgba(255, 255, 255, 0.85); /* Fondo sólido suave */
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            max-width: 700px;
+        }
+
+        .text-wrapper h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            color: #1a3350;
+            margin: 0 0 10px 0;
+        }
+
+        .text-wrapper p {
+            color: #64748b;
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        /* Vitrina de libros */
+        .vitrina-libros {
+            padding: 60px 20px;
+            background-color: #f8f9fa;
+        }
+
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .book-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e2e8f0;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            color: #475569;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    {# --- MACRO PARA LAS TARJETAS (Reutilizada del Dashboard) --- #}
+    {% macro render_tarjeta(libro, es_propio=False) %}
+    <div class="book-card" style="position: relative; padding: 20px; text-align: center;">
+        
+        {# Nota: No incluimos botones de eliminar o acciones de acceso aquí #}
+        
+        <img src="{{ url_for('static', filename='img/portadas/' + (libro.portada if libro.portada else 'default.jpg')) }}" 
+             alt="Portada" style="width: 120px; height: 180px; object-fit: cover; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+
+        <h3 style="font-family: 'Playfair Display', serif; margin: 0 0 5px 0;">{{ libro.titulo }}</h3>
+        <p class="author" style="margin: 0; color: #64748b;">{{ libro.autor }}</p>
+        
+        <div style="margin-top: 10px;">
+            {% if libro.tipo_acceso|lower in ['gratis', 'free'] %}
+                <span class="badge" style="display: inline-block; padding: 4px 10px; background: #e0f2fe; color: #0369a1; border-radius: 15px; font-size: 0.8rem;">Libro Gratis</span>
+            {% else %}
+                <span class="badge" style="display: inline-block; padding: 4px 10px; background: #fef3c7; color: #92400e; border-radius: 15px; font-size: 0.8rem;">Pago: ${{ libro.precio }}</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endmacro %}
+
+    <header class="navbar">
+        <div class="flex-header">
+            <div class="logo-container">
+                <img src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="Logo Tinta y Nubes" class="logo-img">
+                <h1>Tinta&Nubes</h1>
+            </div>
+            
+            <nav class="auth-buttons">
+                <a href="{{ url_for('login') }}" class="btn-outline">Entrar</a>
+                <a href="{{ url_for('registrarse') }}" class="btn-primary">Registrarse</a>
+            </nav>
+        </div>
+    </header>
+
+   <section class="hero-banner-nubes">
+    <div class="text-wrapper">
+        <h2>Descubre nuestras joyas literarias</h2>
+        <p>Historias que te acompañan, gestión para mentes curiosas.</p>
+    </div>
+    
+</section>
+
+    <section class="vitrina-libros">
+        <div class="book-grid">
+            {% for libro in libros %}
+                {# Llamamos a la macro para renderizar cada libro #}
+                {{ render_tarjeta(libro) }}
+            {% endfor %}
+        </div>
+
+        {% if not libros %}
+        <div style="margin-top: 50px; text-align: center; color: #94a3b8;">
+            <p>Aún no hay libros registrados para mostrar en la vitrina.</p>
+        </div>
+        {% endif %}
+    </section>
+
+</body>
+</html>

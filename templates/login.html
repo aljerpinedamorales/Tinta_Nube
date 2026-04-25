@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tinta & Nubes - Iniciar Sesión</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body style="background-color: #ebf4ff; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0;">
+
+    <div class="book-card" style="max-width: 400px; width: 90%; text-align: center;">
+        <h2 style="font-family: 'Playfair Display', serif; color: #1a3350;">Bienvenido</h2>
+        <p style="color: #64748b; margin-bottom: 25px;">Ingresa tus credenciales para gestionar la tienda.</p>
+
+        <form action="{{ url_for('login') }}" method="POST" style="display: flex; flex-direction: column; gap: 15px;">
+            <div style="text-align: left;">
+                <label style="font-weight: bold; color: #1a3350;">Correo Electrónico</label>
+                <input type="email" name="email" placeholder="tu@correo.com" required 
+                       style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 5px;">
+            </div>
+
+            <div style="text-align: left;">
+                <label style="font-weight: bold; color: #1a3350;">Contraseña</label>
+                <input type="password" name="password" placeholder="********" required
+                       style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 5px;">
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; cursor: pointer; border: none; margin-top: 10px;">
+                Iniciar Sesión
+            </button>
+        </form>
+
+        <p style="margin-top: 20px; font-size: 0.9rem;">
+            ¿No tienes cuenta? <a href="{{ url_for('registrarse') }}" style="color: #1a3350; font-weight: bold;">Regístrate aquí</a>
+        </p>
+    </div>
+
+</body>
+</html>

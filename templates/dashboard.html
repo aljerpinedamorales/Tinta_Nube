@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control - Tinta & Nubes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body style="background-color: #f8f9fa;">
+
+    {# --- MACRO PARA LAS TARJETAS --- #}
+    {% macro render_tarjeta(libro, es_propio=False) %}
+    <div class="book-card" style="position: relative; padding: 20px; text-align: center; background: white; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+        
+        {% if session['user_id'] == libro.creador_id %}
+        <button onclick="confirmarEliminacion('{{ libro._id|string }}')" class="btn-del" 
+           style="position: absolute; top: 10px; right: 10px; background: #fee2e2; color: #ef4444; border: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; z-index: 10; font-size: 14px;">×</button>
+        {% endif %}
+        
+        <div onclick="abrirAcceso('{{ libro.titulo }}', '{{ libro.tipo_acceso }}', '{{ libro.precio }}', '{{ libro.pdf }}', {{ 'true' if es_propio else 'false' }}, '{{ libro._id|string }}')" style="cursor: pointer;">
+            <div style="height: 180px; display: flex; justify-content: center; align-items: center; margin-bottom: 12px;">
+                <img src="{{ url_for('static', filename='img/portadas/' + (libro.portada if libro.portada else 'default.jpg')) }}" 
+                     alt="Portada" style="max-width: 120px; max-height: 180px; object-fit: cover; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+            </div>
+            <h3 style="font-family: 'Playfair Display', serif; margin: 0 0 5px 0; font-size: 1.1rem; color: #1a3350;">{{ libro.titulo }}</h3>
+        </div>
+
+        <div>
+            <p class="author" style="margin: 0; color: #64748b; font-size: 0.9rem;">{{ libro.autor }}</p>
+            <div style="margin-top: 10px;">
+                {% if es_propio %}
+                    <span class="badge" style="display: inline-block; padding: 5px 12px; background: #dcfce7; color: #166534; border-radius: 20px; font-size: 0.75rem; font-weight: 700; border: 1px solid #bbf7d0;">✓ Adquirido</span>
+                {% elif libro.tipo_acceso|lower in ['gratis', 'free'] %}
+                    <span class="badge" style="display: inline-block; padding: 5px 12px; background: #e0f2fe; color: #0369a1; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">Libro Gratis</span>
+                {% else %}
+                    <span class="badge" style="display: inline-block; padding: 5px 12px; background: #fef3c7; color: #92400e; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">Pago: ${{ libro.precio }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endmacro %}
+
+    <header class="navbar">
+        <div class="container flex-header">
+            <div class="logo-container">
+                <img src="{{ url_for('static', filename='img/logo.jpeg') }}" alt="Logo" class="logo-img">
+                <h1 style="font-family: 'Playfair Display', serif;">Tinta & Nubes <span style="font-size: 1rem; color: #64748b; font-weight: normal;">| Panel</span></h1>
+            </div>
+            <div class="user-info" style="display: flex; align-items: center; gap: 20px;">
+                <span style="font-weight: bold; color: #1a3350;">Hola, {{ session['usuario'] }}</span>
+                <a href="{{ url_for('logout') }}" class="btn-outline" style="padding: 8px 15px; font-size: 0.9rem; border-color: #ef4444; color: #ef4444; text-decoration: none; border-radius: 5px;">Cerrar Sesión</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="margin-top: 40px; padding-bottom: 100px;">
+        
+        {# --- BUSCADOR --- #}
+        <section class="search-section" style="margin-bottom: 40px;">
+            <form action="{{ url_for('dashboard') }}" method="GET" 
+                  style="display: flex; gap: 10px; max-width: 700px; margin: 0 auto; background: white; padding: 10px; border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                <input type="text" name="q" placeholder="Buscar por título o autor..." 
+                       value="{{ request.args.get('q', '') }}"
+                       style="flex-grow: 1; padding: 10px 25px; border: none; outline: none; font-size: 1rem; border-radius: 30px;">
+                <button type="submit" class="btn-primary" style="padding: 10px 30px; border-radius: 30px; border: none; background: #1a3350; color: white; font-weight: bold; cursor: pointer;">
+                    🔍 Buscar
+                </button>
+                {% if request.args.get('q') %}
+                    <a href="{{ url_for('dashboard') }}" style="display: flex; align-items: center; padding-right: 15px; color: #ef4444; text-decoration: none; font-weight: bold; font-size: 0.8rem;">X Limpiar</a>
+                {% endif %}
+            </form>
+        </section>
+
+        {# --- CONDICIONAL DE VISUALIZACIÓN --- #}
+        {% if request.args.get('q') %}
+            
+            {# 1. ESTO ES LO ÚNICO QUE SE VE AL BUSCAR #}
+            <section class="search-results">
+                <div class="section-header" style="margin-bottom: 25px;">
+                    <h2 style="font-family: 'Playfair Display', serif; color: #1a3350; font-size: 2rem;">🔍 Resultados para: "{{ request.args.get('q') }}"</h2>
+                    <div style="height: 4px; width: 60px; background: #3b82f6; border-radius: 2px;"></div>
+                </div>
+                
+                <div class="book-grid">
+                    {% set resultados = novelas + comics + mangas + generales %}
+                    {% for libro in resultados %}
+                        {{ render_tarjeta(libro, es_propio=(libro._id|string in mis_libros_ids)) }}
+                    {% else %}
+                        <div style="grid-column: 1/-1; text-align: center; padding: 60px; color: #94a3b8;">
+                            <p style="font-size: 1.3rem;">No se encontraron libros que coincidan con su búsqueda.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+        {% else %}
+            
+            {# 2. ESTO ES LO QUE SE VE NORMALMENTE (Sin búsqueda) #}
+            
+            {# Mis Libros #}
+            <section class="book-section" style="margin-bottom: 50px; background: #f1f5f9; padding: 25px; border-radius: 15px; border: 2px dashed #cbd5e1;">
+                <h2 style="font-family: 'Playfair Display', serif; color: #1a3350;">📥 Mis Libros Adquiridos</h2>
+                <div class="book-grid">
+                    {% for libro in mis_libros %}{{ render_tarjeta(libro, es_propio=True) }}{% endfor %}
+                </div>
+            </section>
+
+            {# Novelas #}
+            <section class="book-section" style="margin-bottom: 40px;">
+                <h2 style="font-family: 'Playfair Display', serif; color: #1a3350;">📚 Novelas Populares</h2>
+                <div class="book-grid">
+                    {% for libro in novelas %}{{ render_tarjeta(libro, es_propio=(libro._id|string in mis_libros_ids)) }}{% endfor %}
+                </div>
+            </section>
+
+            {# Cómics #}
+            <section class="book-section" style="margin-bottom: 40px;">
+                <h2 style="font-family: 'Playfair Display', serif; color: #1a3350;">💥 Cómics</h2>
+                <div class="book-grid">
+                    {% for libro in comics %}{{ render_tarjeta(libro, es_propio=(libro._id|string in mis_libros_ids)) }}{% endfor %}
+                </div>
+            </section>
+
+            {# Mangas #}
+            <section class="book-section" style="margin-bottom: 40px;">
+                <h2 style="font-family: 'Playfair Display', serif; color: #1a3350;">⛩️ Mangas</h2>
+                <div class="book-grid">
+                    {% for libro in mangas %}{{ render_tarjeta(libro, es_propio=(libro._id|string in mis_libros_ids)) }}{% endfor %}
+                </div>
+            </section>
+
+            {# Libros Generales #}
+            <section class="book-section">
+                <h2 style="font-family: 'Playfair Display', serif; color: #1a3350;">📖 Libros Generales</h2>
+                <div class="book-grid">
+                    {% for libro in generales %}{{ render_tarjeta(libro, es_propio=(libro._id|string in mis_libros_ids)) }}{% endfor %}
+                </div>
+            </section>
+
+        {% endif %}
+
+    </main>
+
+    <a href="{{ url_for('formulario_registro') }}" class="btn-primary btn-circular">+</a>
+
+    <script>
+    function abrirAcceso(titulo, tipo, precio, pdfName, esPropio, libroId) {
+        if (esPropio) {
+            window.open("/static/uploads/pdfs/" + pdfName, '_blank');
+            return;
+        }
+
+        let config = {
+            title: titulo,
+            showCancelButton: true,
+            confirmButtonColor: '#1a3350'
+        };
+
+        if (tipo.toLowerCase() === 'gratis' || tipo.toLowerCase() === 'free') {
+            config.text = "¿Añadir este libro gratis a tu biblioteca?";
+            config.confirmButtonText = 'Añadir ahora';
+        } else {
+            config.html = `<p>Libro Premium</p><h2 style="color: #16a34a;">$${precio}</h2>`;
+            config.confirmButtonText = 'Comprar ahora';
+        }
+
+        Swal.fire(config).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = "/comprar/" + libroId;
+            }
+        });
+    }
+
+    function confirmarEliminacion(libroId) {
+        Swal.fire({
+            title: '¿Eliminar libro?',
+            text: "Se borrará permanentemente del sistema.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            confirmButtonText: 'Sí, eliminar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = "/eliminar/" + libroId;
+            }
+        });
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Añadir Libro - Tinta & Nubes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body style="background-color: #f1f5f9; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px;">
+
+    <div class="book-card" style="max-width: 550px; width: 100%; padding: 35px; background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
+        <div style="text-align: center; margin-bottom: 25px;">
+            <h2 style="font-family: 'Playfair Display', serif; color: #1a3350; font-size: 2rem; margin: 0;">Nueva Obra</h2>
+            <p style="color: #64748b;">Configura los detalles, categoría y precio.</p>
+        </div>
+
+        <form action="{{ url_for('guardar_libro') }}" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 18px;">
+            
+            <div style="display: flex; flex-direction: column; gap: 5px;">
+                <label style="font-weight: bold; color: #1a3350;">Título del Libro</label>
+                <input type="text" name="titulo" placeholder="Ej: Crónicas de la Nube" required 
+                       style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;">
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 5px;">
+                <label style="font-weight: bold; color: #1a3350;">Autor</label>
+                <input type="text" name="autor" placeholder="Nombre del autor" required 
+                       style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <label style="font-weight: bold; color: #1a3350;">Formato</label>
+                    <select name="formato" id="formatoSelector" style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: white;">
+                        <option value="PDF">PDF</option>
+                        <option value="Físico">Físico</option>
+                    </select>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <label style="font-weight: bold; color: #1a3350;">Categoría</label>
+                    <select name="categoria" style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: white;">
+                        <option value="Comics">Comics</option>
+                        <option value="Manga">Manga</option>
+                        <option value="Libros Infantiles">Libros Infantiles</option>
+                        <option value="Libros de Historia">Libros de Historia</option>
+                        <option value="Novela">Novela</option>
+                        <option value="General">General</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: end;">
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <label style="font-weight: bold; color: #1a3350;">Tipo de Acceso</label>
+                    <select id="tipoPrecio" name="tipo_acceso" style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: white;">
+                        <option value="pago">De Pago</option>
+                        <option value="gratis">Gratis / Descarga Libre</option>
+                    </select>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <label style="font-weight: bold; color: #1a3350;">Precio ($)</label>
+                    <input type="number" id="precioInput" name="precio" step="0.01" placeholder="0.00" 
+                           style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;">
+                </div>
+            </div>
+
+            <div style="background: #f8fafc; padding: 20px; border-radius: 10px; border: 2px dashed #cbd5e1; display: flex; flex-direction: column; gap: 15px;">
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <label style="font-weight: bold; color: #1a3350; font-size: 0.9rem;">🖼️ Portada (Imagen)</label>
+                    <input type="file" name="portada" accept="image/*" style="font-size: 0.85rem; color: #64748b;">
+                </div>
+                
+                <div id="campoPdf" style="display: flex; flex-direction: column; gap: 5px;">
+                    <label style="font-weight: bold; color: #1a3350; font-size: 0.9rem;">📄 Archivo (PDF)</label>
+                    <input type="file" name="archivo_pdf" accept=".pdf" style="font-size: 0.85rem; color: #64748b;">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 10px;">
+                <button type="submit" class="btn-primary" style="flex: 2; cursor: pointer; border: none; padding: 14px; font-weight: bold;">Guardar Libro</button>
+                <a href="{{ url_for('dashboard') }}" class="btn-outline" style="flex: 1; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const selectorFormato = document.getElementById('formatoSelector');
+        const campoPdf = document.getElementById('campoPdf');
+
+        selectorFormato.addEventListener('change', function() {
+            campoPdf.style.display = (this.value === 'PDF') ? 'flex' : 'none';
+        });
+
+        const tipoPrecio = document.getElementById('tipoPrecio');
+        const precioInput = document.getElementById('precioInput');
+
+        tipoPrecio.addEventListener('change', function() {
+            if (this.value === 'gratis') {
+                precioInput.value = "0.00";
+                precioInput.disabled = true;
+                precioInput.style.backgroundColor = "#e2e8f0";
+            } else {
+                precioInput.disabled = false;
+                precioInput.style.backgroundColor = "white";
+                precioInput.value = "";
+            }
+        });
+    </script>
+</body>
+</html>
